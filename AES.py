@@ -242,32 +242,35 @@ def menu():
     text = ""
     # Encryption: User inputs normal text
     if choice == '1':
-        text = input("Enter Plaintext (EXACTLY 16 characters): ")
-        if len(text) != 16:
-            print("❌ Error: Input must be exactly 16 characters.")
-            sys.exit()
+        # Loop until user provides exactly 16 characters
+        while True:
+            text = input("Enter Plaintext (EXACTLY 16 characters): ")
+            if len(text) == 16:
+                break
+            print("❌ Error: Input must be exactly 16 characters. Please correct and try again.")
             
     # Decryption: User inputs Hex String (because ciphertext is binary)
     else:
         print("Enter Ciphertext as HEX string (32 hex digits, e.g., '6353e0...').")
-        hex_input = input("Hex Input: ").strip()
-        try:
-            # Convert hex string back to raw bytes string for internal processing
-            # We treat the bytes as a pseudo-string for the decryption logic compatibility
-            raw_bytes = binascii.unhexlify(hex_input)
+        # Loop until valid 32-hex-digit string representing 16 bytes is provided
+        while True:
+            hex_input = input("Hex Input: ").strip()
+            try:
+                raw_bytes = binascii.unhexlify(hex_input)
+            except (binascii.Error, TypeError):
+                print("❌ Error: Invalid Hex string. Please correct and try again.")
+                continue
             if len(raw_bytes) != 16:
-                print("❌ Error: Hex input must represent exactly 16 bytes.")
-                sys.exit()
-            # Convert bytes to string (Latin-1 preserves byte values 0-255)
-            text = raw_bytes.decode('latin-1') 
-        except binascii.Error:
-            print("❌ Error: Invalid Hex string.")
-            sys.exit()
+                print("❌ Error: Hex input must represent exactly 16 bytes. Please correct and try again.")
+                continue
+            text = raw_bytes.decode('latin-1')
+            break
 
     key = input("Enter Secret Key (EXACTLY 16 characters): ")
-    if len(key) != 16:
-        print("❌ Error: Key must be exactly 16 characters.")
-        sys.exit()
+    # Loop until key is exactly 16 characters
+    while len(key) != 16:
+        print("❌ Error: Key must be exactly 16 characters. Please correct and try again.")
+        key = input("Enter Secret Key (EXACTLY 16 characters): ")
 
     return choice, text, key
 
